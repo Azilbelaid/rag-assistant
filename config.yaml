@@ -1,0 +1,102 @@
+# Tout ce qui change d'une entreprise à l'autre est ici.
+# Pour adapter le projet, on modifie ce fichier, pas le code.
+
+donnees:
+  fichier_brut: data/brut/bitext_telecom_en.csv
+  fichier_base: data/base_connaissances.csv
+  reponses_par_intention: 5
+
+# Valeurs qui remplissent les champs {{...}} des réponses.
+# Entreprise FICTIVE. En anglais, comme les réponses (traduction plus tard).
+champs:
+  COMPANY: BilouTel
+  # ".example" est réservé aux exemples : aucun vrai site n'a cette adresse.
+  WEBSITE_URL: www.biloutel.example
+  APP: My BilouTel
+  CUSTOMER_SUPPORT_NUMBER: "01 23 45 67 89"
+  SUPPORT_TEAM_CONTACT: "01 23 45 67 89"
+  SUPPORT_EMAIL_ADDRESS: support@biloutel.example
+  DAYS_NUMBER: "5"
+
+  # Valeurs qui dépendent du client : on reste général.
+  SERVICE_TYPE: service
+  DEVICE_TYPE: device
+  CURRENT_PROVIDER: your current provider
+  NEW_PROVIDER: your new provider
+  PORTING_CODE: porting code
+
+  # Rubriques du site
+  MY_ACCOUNT_SECTION: My Account
+  SUPPORT_SECTION: Support
+  BILLING_SECTION: Billing
+  INVOICE_SECTION: Invoices
+  PAYMENT_SECTION: Payments
+  USAGE_SECTION: Usage
+  DATA_SECTION: Data
+  INFORMATION_DATA_CHARGES_SECTION: Data Charges
+  PLAN_SECTION: Plans
+  CANCEL_SECTION: Cancellation
+  CANCELLATION_FEES_SUBSECTION: Cancellation Fees
+  COMPENSATION_SECTION: Compensation
+  ACTIVATION_SECTION: Activation
+  DEVICE_SECTION: My Devices
+  INTERNET_SECTION: Internet
+  ROAMING_SECTION: Roaming
+  SIGNAL_COVERAGE_SECTION: Coverage
+  MANAGEMENT_SERVICES_SECTION: Management Services
+
+  # Boutons et options
+  SIGN_UP_BUTTON: Sign Up
+  SEARCH_BUTTON: Search
+  EDIT_OPTION: Edit
+  SWITCH_ON_OPTION: "On"
+  HUMAN_AGENT_OPTION: Talk to an Agent
+  VIEW_PAST_BILLS: Past Bills
+  FEE_OPTION: Fees
+  DISPUTE_INVOICE_OPTION: Dispute Invoice
+  PAYMENT_HISTORY_OPTION: Payment History
+  PAYMENT_METHODS_OPTION: Payment Methods
+  SCHEDULE_PAYMENTS_OPTION: Schedule Payments
+  USAGE_INFORMATION_OPTION: Usage Details
+  CHECK_EXCESS_DATA_CHARGES_OPTION: Excess Data Charges
+  CHANGE_PLAN_OPTION: Change Plan
+  CANCEL_PLAN_OPTION: Cancel Plan
+  COMPENSATION_REQUEST_OPTION: Request Compensation
+  REPORT_PROBLEM_OPTION: Report a Problem
+  REPORT_POOR_SIGNAL_COVERAGE_OPTION: Report Poor Coverage
+  INTERNATIONAL_ROAMING_OPTION: International Roaming
+  DEACTIVATE_PHONE_OPTION: Deactivate Phone
+  ACTIVATE_CALL_MANAGEMENT_SERVICES_OPTION: Activate Call Management
+  DEACTIVATE_CALL_MANAGEMENT_SERVICES_OPTION: Deactivate Call Management
+  CALL_ALERT: Call Alerts
+  VOICEMAIL: Voicemail
+  NO_VOICEMAIL: No Voicemail
+
+traduction:
+  # Traducteur anglais -> français, déjà téléchargé par le projet de tri.
+  modele: ../tri-tickets/modeles/opus-mt-tc-big-en-fr
+  fichier_sortie: data/base_connaissances_fr.csv
+  taille_lot: 16
+
+# Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
+corrections:
+  - ["supportbiloutel.example", "support@biloutel.example"]
+  - ["supportbiloutel.exemple", "support@biloutel.example"]
+  - ["Anciens projets de loi", "Anciennes factures"]
+  - ["contester un projet de loi", "contester une facture"]
+  - ["Je dois faire appel d'une facture", "Je dois contester une facture"]
+  - ["m'aider à faire appel?", "m'aider à les contester ?"]
+  - ["Activer la gestion des appels pour la gestion des appels", "Activer la gestion des appels"]
+  - ["pour continuer avec la gestion des appels", "pour continuer"]
+  - ["Désactiver la gestion des appels liés à la gestion des appels", "Désactiver la gestion des appels"]
+  - ["Désactiver la gestion des appels relatifs aux services de gestion des appels", "Désactiver la gestion des appels"]
+  - ["votre nouveau fournisseur, votre nouveau fournisseur,", "votre nouveau fournisseur,"]
+  - ["Excess Data Charges", "Excédent de frais de données"]
+  - ["Schedule Payments", "Planifier les paiements"]
+  - ["International Roaming", "Itinérance internationale"]
+  - ["Cliquez sur la facture pour contester la charge", "Cliquez sur « Contester la facture »"]
+  - ["les méthodes de paiement pour les méthodes de paiement", "l'option Modes de paiement"]
+  - ["les méthodes de paiement pour les options de paiement", "l'option Modes de paiement"]
+  - ["contrat de cellule", "contrat de téléphonie mobile"]
+  - ["mettre en place des fibres dans mon nouvel endroit", "installer la fibre dans mon nouveau logement"]
+  - ["dans mon nouvel endroit", "dans mon nouveau logement"]
