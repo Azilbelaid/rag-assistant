@@ -20,8 +20,13 @@ Il n'est pas publié ici (dossier `data/` exclu) tant que sa licence n'est pas v
 
 | Script | Rôle | Résultat |
 |---|---|---|
-| `code/04_indexer.py` | transforme les réponses en vecteurs | `data/index.npy` |
-| `code/05_chercher.py "question"` | affiche les réponses types les plus proches | à l'écran |
+| `code/03b_exemples.py` | traduit 30 exemples de questions par intention (long, reprend s'il est coupé) | `data/questions_exemples_fr.csv` |
+| `code/04_indexer.py` | transforme les réponses et les exemples en vecteurs | `data/index.npy`, `data/index_exemples.npy` |
+| `code/05_chercher.py "question"` | reconnaît l'intention, puis affiche les réponses types les plus proches | à l'écran |
+| `code/06_evaluer.py` | mesure la recherche sur `evaluation/questions.csv` | à l'écran |
+
+Sur 52 questions écrites à la main (résultat attendu dans les 3 premiers) : 43 avec la
+recherche directe dans les réponses, 46 avec les exemples de questions.
 
 Le modèle `intfloat/multilingual-e5-small` (licence MIT) doit être téléchargé dans
 `modeles/multilingual-e5-small`.

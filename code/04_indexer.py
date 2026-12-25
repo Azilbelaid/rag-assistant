@@ -1,7 +1,9 @@
 """
 Étape 4 : transformer la base française en vecteurs (l'index).
 
-À lancer depuis le dossier du projet, après 03_corriger.py :
+On indexe aussi les exemples de questions, qui servent à reconnaître la demande.
+
+À lancer depuis le dossier du projet, après 03b_exemples.py :
     python code/04_indexer.py
 """
 
@@ -25,6 +27,12 @@ def main():
     # La ligne n de l'index correspond à la ligne n de la base.
     np.save(reglages["fichier_index"], index)
     print(f"{len(index)} vecteurs de {index.shape[1]} nombres dans {reglages['fichier_index']}")
+
+    # Les exemples sont des questions : même préfixe que la question du client.
+    exemples = pd.read_csv(reglages["fichier_exemples"], sep=";", encoding="utf-8-sig")
+    index = vectoriser(("query: " + exemples["instruction"]).tolist(), tokeniseur, modele)
+    np.save(reglages["fichier_index_exemples"], index)
+    print(f"{len(index)} exemples de questions dans {reglages['fichier_index_exemples']}")
 
 
 if __name__ == "__main__":

@@ -83,6 +83,10 @@ indexation:
   modele: modeles/multilingual-e5-small
   fichier_index: data/index.npy
   nombre_resultats: 3
+  # Exemples de questions par intention : ils servent à reconnaître la demande.
+  exemples_par_intention: 30
+  fichier_exemples: data/questions_exemples_fr.csv
+  fichier_index_exemples: data/index_exemples.npy
 
 # Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
 corrections:
