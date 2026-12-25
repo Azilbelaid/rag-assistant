@@ -78,6 +78,12 @@ traduction:
   fichier_sortie: data/base_connaissances_fr.csv
   taille_lot: 16
 
+indexation:
+  # Modèle qui transforme un texte en vecteur (intfloat/multilingual-e5-small).
+  modele: modeles/multilingual-e5-small
+  fichier_index: data/index.npy
+  nombre_resultats: 3
+
 # Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
 corrections:
   - ["supportbiloutel.example", "support@biloutel.example"]

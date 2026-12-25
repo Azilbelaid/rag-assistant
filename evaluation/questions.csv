@@ -1,0 +1,53 @@
+intent;question
+activate_call_management_services;J'aimerais activer le transfert d'appels
+activate_call_management_services;Comment bénéficier du double appel et du filtrage ?
+activate_phone;Ma nouvelle carte SIM ne marche pas encore, comment mettre le mobile en service ?
+activate_phone;Activer mon nouvel appareil
+activate_roaming;Comment avoir internet sur mon portable pendant mes vacances à l'étranger ?
+activate_roaming;Activez l'itinérance sur ma ligne
+cancel_plan;Je ne veux plus de mon abonnement, comment l'arrêter ?
+cancel_plan;Mettre fin à mon contrat
+change_plan;Est-ce que je peux changer de formule ?
+change_plan;Il me faudrait un forfait avec plus de gigas
+change_provider;Je passe à la concurrence, comment transférer mon numéro ?
+change_provider;Quelle est la démarche pour changer d'opérateur ?
+check_cancellation_fee;Y a-t-il des pénalités de résiliation ?
+check_cancellation_fee;Quels frais si je romps mon engagement ?
+check_excess_data_charges;Combien j'ai payé pour avoir dépassé mon enveloppe internet ?
+check_excess_data_charges;Voir le montant des dépassements de données
+check_mobile_payments;Je veux consulter les paiements effectués depuis mon téléphone
+check_mobile_payments;Vérifier mes transactions mobiles
+check_signal_coverage;La 5G est-elle disponible dans ma commune ?
+check_signal_coverage;Comment voir la carte de couverture ?
+check_usage;Comment suivre ma consommation ?
+check_usage;J'ai utilisé combien de minutes et de data ?
+customer_service;Comment joindre l'assistance ?
+customer_service;Quel numéro appeler pour le support ?
+deactivate_call_management_services;Arrêtez le transfert de mes appels
+deactivate_call_management_services;Je n'ai plus besoin du filtrage d'appels, comment l'enlever ?
+deactivate_phone;J'ai perdu mon téléphone, il faut le désactiver
+deactivate_phone;Suspendre la ligne de mon ancien mobile
+dispute_invoice;On m'a prélevé un montant que je ne comprends pas, je ne suis pas d'accord
+dispute_invoice;Il y a une erreur sur ma facture
+get_compensation;Vous me remboursez pour la coupure de la semaine dernière ?
+get_compensation;Je demande une indemnisation
+human_agent;Passez-moi un conseiller
+human_agent;Je ne veux pas parler à un robot
+install_internet;Quand un technicien peut-il venir installer la box ?
+install_internet;J'emménage et je veux internet à la maison
+invoices;J'ai besoin d'un duplicata de ma facture du mois dernier
+invoices;Consulter l'historique de mes factures
+pay;Je voudrais payer ce que je dois
+pay;Effectuer un paiement par carte
+payment_methods;Peut-on payer par virement ou par chèque ?
+payment_methods;Quelles sont les options pour vous payer ?
+report_poor_signal_coverage;Signaler une zone où le réseau est très faible
+report_poor_signal_coverage;Je n'ai qu'une barre de réseau dans mon salon, à qui le dire ?
+report_problem;J'ai un souci technique avec mon service
+report_problem;Ma box ne fonctionne plus
+schedule_payments;Puis-je programmer mes paiements à l'avance ?
+schedule_payments;Payer automatiquement chaque mois à date fixe
+set_usage_limits;Je veux bloquer la consommation au-delà d'un certain seuil
+set_usage_limits;Mettre une limite sur les données mobiles
+sign_up_for_plan;Je suis nouveau client et je veux prendre un forfait
+sign_up_for_plan;Comment s'abonner à une de vos offres ?
