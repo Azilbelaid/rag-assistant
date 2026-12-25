@@ -45,7 +45,30 @@ Les passages interdits sont retirés avant la recherche.
 
 Limite : le rôle est donné en argument, il n'y a pas encore d'authentification.
 
+## Partie 3 : rédiger un brouillon
+
+| Script | Rôle |
+|---|---|
+| `code/10_repondre.py "question" [--role client]` | rédige un brouillon à partir des passages autorisés et de la réponse type |
+| `code/11_tester_reponses.py` | teste l'utilité et les fuites sur les brouillons |
+
+Modèle : `Qwen/Qwen3-1.7B` (Apache 2.0, 4,1 Go), dans `modeles/Qwen3-1.7B`.
+
+Résultats sur un PC sans carte graphique (i7-1185G7, 15 Go de RAM) :
+- information attendue présente dans 6 brouillons sur 8 (une consigne a été ajustée après un
+  premier essai à 5 sur 8, sur les mêmes questions) ;
+- aucun texte protégé dans les 10 brouillons de questions pièges ;
+- environ 30 secondes par brouillon.
+
+Limites : le modèle répond parfois « je n'ai pas cette information » alors que le passage est
+fourni, et il peut oublier une condition. Le conseiller doit valider chaque brouillon.
+
+À venir : brancher le tri des demandes (projet NLP), interface du conseiller, évaluation
+plus large, attaques et protections.
+
 Les réglages (entreprise, chemins, nombre de réponses) sont dans `config.yaml`.
+
+## Première partie : commandes
 
 ```powershell
 pip install -r requirements.txt

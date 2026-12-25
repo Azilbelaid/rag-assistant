@@ -99,6 +99,13 @@ documents:
     conseiller: [public, interne]
     direction: [public, interne, confidentiel]
 
+generation:
+  # Modèle de langage qui rédige le brouillon (Qwen/Qwen3-1.7B, licence Apache 2.0).
+  modele: modeles/Qwen3-1.7B
+  longueur_max: 250
+  # Droits utilisés pour un brouillon envoyé au client, sauf demande contraire.
+  role_par_defaut: client
+
 # Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
 corrections:
   - ["supportbiloutel.example", "support@biloutel.example"]

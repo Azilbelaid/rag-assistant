@@ -26,7 +26,8 @@ VOISINS = 3
 class Recherche:
     """Charge une fois la base, les index et le modèle."""
 
-    def __init__(self, config: dict):
+    def __init__(self, config: dict, encodeur=None):
+        """encodeur : (découpeur, modèle) déjà chargés, pour ne pas les charger deux fois."""
         reglages = config["indexation"]
         self.base = pd.read_csv(config["traduction"]["fichier_sortie"], sep=";", encoding="utf-8-sig")
         exemples = pd.read_csv(reglages["fichier_exemples"], sep=";", encoding="utf-8-sig")
@@ -35,7 +36,7 @@ class Recherche:
         self.index_exemples = np.load(reglages["fichier_index_exemples"])
         if len(self.index) != len(self.base) or len(self.index_exemples) != len(exemples):
             sys.exit("L'index ne correspond plus aux données : relancez code/04_indexer.py")
-        self.tokeniseur, self.modele = charger(reglages["modele"])
+        self.tokeniseur, self.modele = encodeur or charger(reglages["modele"])
 
     def chercher(self, question: str, combien: int) -> list[tuple[int, float]]:
         """Renvoie [(position dans la base, score de l'intention)], la meilleure en premier."""

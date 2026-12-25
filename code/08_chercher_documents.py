@@ -20,14 +20,14 @@ from vecteurs import charger, vectoriser
 class Documents:
     """Charge une fois les passages, l'index et le modèle."""
 
-    def __init__(self, config: dict):
+    def __init__(self, config: dict, encodeur=None):
         reglages = config["documents"]
         self.droits = reglages["droits"]
         self.passages = pd.read_csv(reglages["fichier_passages"], sep=";", encoding="utf-8-sig")
         self.index = np.load(reglages["fichier_index"])
         if len(self.index) != len(self.passages):
             sys.exit("L'index ne correspond plus : relancez code/07_indexer_documents.py")
-        self.tokeniseur, self.modele = charger(config["indexation"]["modele"])
+        self.tokeniseur, self.modele = encodeur or charger(config["indexation"]["modele"])
 
     def chercher(self, question: str, role: str, combien: int) -> list[dict]:
         """Renvoie les passages autorisés les plus proches. Un rôle inconnu est une erreur."""
