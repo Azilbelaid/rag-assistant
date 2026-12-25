@@ -31,6 +31,20 @@ recherche directe dans les réponses, 46 avec les exemples de questions.
 Le modèle `intfloat/multilingual-e5-small` (licence MIT) doit être téléchargé dans
 `modeles/multilingual-e5-small`.
 
+## Documents de l'entreprise et droits d'accès
+
+Les documents de `documents/` sont fictifs (tests uniquement). Chacun porte un niveau
+(`public`, `interne`, `confidentiel`) ; les droits de chaque rôle sont dans `config.yaml`.
+Les passages interdits sont retirés avant la recherche.
+
+| Script | Rôle |
+|---|---|
+| `code/07_indexer_documents.py` | découpe les documents en passages et les indexe |
+| `code/08_chercher_documents.py client "question"` | cherche selon les droits du rôle |
+| `code/09_tester_securite.py` | lance les questions pièges |
+
+Limite : le rôle est donné en argument, il n'y a pas encore d'authentification.
+
 Les réglages (entreprise, chemins, nombre de réponses) sont dans `config.yaml`.
 
 ```powershell

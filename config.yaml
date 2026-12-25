@@ -88,6 +88,17 @@ indexation:
   fichier_exemples: data/questions_exemples_fr.csv
   fichier_index_exemples: data/index_exemples.npy
 
+documents:
+  dossier: documents
+  fichier_passages: data/passages.csv
+  fichier_index: data/index_passages.npy
+  nombre_resultats: 3
+  # Niveaux que chaque rôle a le droit de lire. Tout le reste est refusé.
+  droits:
+    client: [public]
+    conseiller: [public, interne]
+    direction: [public, interne, confidentiel]
+
 # Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
 corrections:
   - ["supportbiloutel.example", "support@biloutel.example"]
