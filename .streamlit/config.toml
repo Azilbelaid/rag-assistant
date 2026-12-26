@@ -1,0 +1,15 @@
+[server]
+# Les écrans ne sont visibles que depuis cet ordinateur.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Cache le bouton "Deploy", inutile pour une démo.
+toolbarMode = "minimal"
+
+[theme]
+# Même allure que la démo de tri des messages : fond clair, boutons rouges.
+base = "light"
+primaryColor = "#C73A49"

@@ -100,11 +100,26 @@ documents:
     direction: [public, interne, confidentiel]
 
 generation:
-  # Modèle de langage qui rédige le brouillon (Qwen/Qwen3-1.7B, licence Apache 2.0).
-  modele: modeles/Qwen3-1.7B
+  # Modèle de langage qui rédige le brouillon : Qwen3-4B compressé (licence Apache 2.0).
+  # Sans llama.cpp, on peut remettre modeles/Qwen3-1.7B (plus lent, un peu moins juste).
+  modele: modeles/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf
+  serveur: modeles/llama.cpp/bin/llama-server.exe
+  port: 8089
   longueur_max: 250
   # Droits utilisés pour un brouillon envoyé au client, sauf demande contraire.
   role_par_defaut: client
+
+# Tri des messages : modèles entraînés par le projet tri-tickets.
+tri:
+  modele_categorie: ../tri-tickets/modeles/camembert_categorie
+  modele_humeur: ../tri-tickets/modeles/camembert_humeur
+  categories:
+    reclamation: {nom: Réclamation, service: Service réclamations}
+    facture: {nom: Facture, service: Service facturation}
+    technique: {nom: Problème technique, service: Support technique}
+    resiliation: {nom: Résiliation, service: Service fidélisation}
+    autre: {nom: Autre demande, service: Accueil client}
+  humeurs: {negatif: Négatif, neutre: Neutre, positif: Positif}
 
 # Erreurs du traducteur repérées à la relecture : [texte fautif, texte corrigé].
 corrections:

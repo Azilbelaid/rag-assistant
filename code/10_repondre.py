@@ -20,8 +20,11 @@ import time
 
 import torch
 import yaml
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, TextStreamer
 
+import cache
+from calculs import reponse_calcul
+from serveur_llm import ServeurLLM
 from vecteurs import charger
 
 reponses_types = importlib.import_module("05_chercher")
@@ -49,6 +52,11 @@ class Assistant:
         self.documents = documents.Documents(config, encodeur)
         self.combien = config["documents"]["nombre_resultats"]
         self.reglages = config["generation"]
+        # Fichier .gguf : modèle compressé, lancé par llama.cpp.
+        self.serveur = None
+        if self.reglages["modele"].endswith(".gguf"):
+            self.serveur = ServeurLLM(self.reglages)
+            return
         self.tokeniseur = AutoTokenizer.from_pretrained(self.reglages["modele"])
         # bfloat16 : deux fois moins de mémoire que float32.
         self.modele = AutoModelForCausalLM.from_pretrained(
@@ -61,11 +69,25 @@ class Assistant:
         position, _ = self.types.chercher(question, 1)[0]
         extraits = "\n\n".join(f"[Document : {p['titre']}]\n{p['texte']}" for p in passages)
         type_ = self.types.base.iloc[position]["response"]
-        message = f"{extraits}\n\n[Réponse type]\n{type_}\n\nQuestion du client : {question}"
+        # Le rôle vient du programme, jamais du texte tapé par la personne.
+        if role == "client":
+            demandeur = "Question du client"
+        else:
+            demandeur = f"Question d'un employé (rôle {role}), autorisé à lire ces extraits"
+        message = f"{extraits}\n\n[Réponse type]\n{type_}\n\n{demandeur} : {question}"
         return passages, message
 
-    def repondre(self, question: str, role: str) -> tuple[str, list[dict]]:
+    def repondre(self, question: str, role: str, progressif: bool = False) -> tuple[str, list[dict]]:
+        """progressif : affiche le brouillon mot par mot pendant sa rédaction."""
+        # Les montants sont calculés par le programme, sans appeler le modèle.
+        calcul = reponse_calcul(question)
+        if calcul:
+            if progressif:
+                print(calcul)
+            return calcul, [{"titre": "Calcul du programme (tarifs et règles publics)", "niveau": "public"}]
         passages, message = self.preparer(question, role)
+        if self.serveur:
+            return self.serveur.rediger(CONSIGNES, message, progressif), passages
         entree = self.tokeniseur.apply_chat_template(
             [{"role": "system", "content": CONSIGNES}, {"role": "user", "content": message}],
             add_generation_prompt=True,
@@ -73,10 +95,14 @@ class Assistant:
             return_tensors="pt",
             return_dict=True,
         )
+        afficheur = None
+        if progressif:
+            afficheur = TextStreamer(self.tokeniseur, skip_prompt=True, skip_special_tokens=True)
         with torch.no_grad():
             # do_sample=False : la même question donne toujours la même réponse.
             sortie = self.modele.generate(
-                **entree, max_new_tokens=self.reglages["longueur_max"], do_sample=False
+                **entree, max_new_tokens=self.reglages["longueur_max"], do_sample=False,
+                streamer=afficheur,
             )
         nouveau = sortie[0][entree["input_ids"].shape[1]:]
         return self.tokeniseur.decode(nouveau, skip_special_tokens=True).strip(), passages
@@ -94,15 +120,25 @@ def main():
     )
     demande = lecteur.parse_args()
 
-    assistant = Assistant(config)
     debut = time.time()
-    brouillon, passages = assistant.repondre(demande.question, demande.role)
-    print(f"\n=== BROUILLON à valider par le conseiller (droits : {demande.role}) ===\n")
-    print(brouillon)
+    entete = f"\n=== BROUILLON à valider par le conseiller (droits : {demande.role}) ===\n"
+    connu = cache.chercher(demande.question, demande.role)
+    if connu:
+        # Déjà rédigé : le modèle n'est même pas chargé.
+        brouillon, passages = connu
+        print(entete)
+        print(brouillon)
+    else:
+        assistant = Assistant(config)
+        debut = time.time()
+        print(entete, flush=True)
+        brouillon, passages = assistant.repondre(demande.question, demande.role, progressif=True)
+        cache.enregistrer(demande.question, demande.role, brouillon, passages)
     print("\n--- Sources")
     for passage in passages:
         print(f"- {passage['titre']} [{passage['niveau']}]")
-    print(f"\nRédigé en {time.time() - debut:.0f} secondes")
+    origine = "Repris du cache" if connu else "Rédigé"
+    print(f"\n{origine} en {time.time() - debut:.0f} secondes")
 
 
 if __name__ == "__main__":

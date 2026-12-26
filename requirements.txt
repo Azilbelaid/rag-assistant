@@ -4,3 +4,4 @@ PyYAML
 torch
 transformers
 sentencepiece
+streamlit

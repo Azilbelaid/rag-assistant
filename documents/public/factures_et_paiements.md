@@ -10,7 +10,10 @@ titre: Factures et paiements
 Les factures sont disponibles dans le compte client, rubrique « Factures », pendant 24 mois. Elles sont émises le 5 de chaque mois.
 
 ## Moyens de paiement
-Prélèvement automatique (le 12 du mois), carte bancaire depuis le compte client, ou virement. Les chèques et les espèces ne sont pas acceptés.
+Prélèvement automatique (le 12 du mois), carte bancaire depuis le compte client, ou virement.
+
+## Paiement par chèque ou en espèces
+Non, il n'est pas possible de payer par chèque ni en espèces.
 
 ## Retard de paiement
 Un rappel est envoyé après 10 jours. Sans règlement après 30 jours, la ligne est restreinte.

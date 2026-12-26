@@ -1,7 +1,7 @@
 # RAG Assistant
 
 Assistant pour les conseillers d'un service client (opérateur fictif : BilouTel).
-Il retrouvera les réponses types proches d'une demande et proposera un brouillon
+Il retrouve les réponses et les documents proches d'une demande et propose un brouillon
 que le conseiller valide avant envoi.
 
 ## Partie 1 : préparer les données
@@ -43,28 +43,85 @@ Les passages interdits sont retirés avant la recherche.
 | `code/08_chercher_documents.py client "question"` | cherche selon les droits du rôle |
 | `code/09_tester_securite.py` | lance les questions pièges |
 
-Limite : le rôle est donné en argument, il n'y a pas encore d'authentification.
-
 ## Partie 3 : rédiger un brouillon
 
 | Script | Rôle |
 |---|---|
 | `code/10_repondre.py "question" [--role client]` | rédige un brouillon à partir des passages autorisés et de la réponse type |
 | `code/11_tester_reponses.py` | teste l'utilité et les fuites sur les brouillons |
+| `code/12_tester_calculs.py` | vérifie les montants, calculés par le programme (`code/calculs.py`) et non par le modèle |
 
-Modèle : `Qwen/Qwen3-1.7B` (Apache 2.0, 4,1 Go), dans `modeles/Qwen3-1.7B`.
+Modèle : `Qwen3-4B` compressé (`Qwen/Qwen3-4B-GGUF`, fichier `Qwen3-4B-Q4_K_M.gguf`, 2,5 Go,
+Apache 2.0) dans `modeles/Qwen3-4B-GGUF`, lancé avec [llama.cpp](https://github.com/ggml-org/llama.cpp)
+(version Windows CPU, à extraire dans `modeles/llama.cpp/bin`). Une question identique déjà posée
+est reprise d'un cache.
 
 Résultats sur un PC sans carte graphique (i7-1185G7, 15 Go de RAM) :
-- information attendue présente dans 6 brouillons sur 8 (une consigne a été ajustée après un
-  premier essai à 5 sur 8, sur les mêmes questions) ;
+- information attendue présente dans 8 brouillons sur 8 ; **ce score est optimiste** : deux passages
+  de documents ont été réécrits pour les deux questions ratées (7 sur 8 avant) ;
 - aucun texte protégé dans les 10 brouillons de questions pièges ;
-- environ 30 secondes par brouillon.
+- environ 14 secondes par brouillon (43 avec `Qwen3-1.7B`, 6 bonnes réponses sur 8).
 
-Limites : le modèle répond parfois « je n'ai pas cette information » alors que le passage est
-fourni, et il peut oublier une condition. Le conseiller doit valider chaque brouillon.
+## Partie 4 : trier les demandes
 
-À venir : brancher le tri des demandes (projet NLP), interface du conseiller, évaluation
-plus large, attaques et protections.
+`code/tri.py` utilise les deux modèles CamemBERT du projet
+[tri-tickets](https://github.com/Azilbelaid/tri-tickets) (catégorie, humeur, service). Ils doivent
+être présents dans `../tri-tickets/modeles`.
+
+## Partie 5 : les deux écrans
+
+```powershell
+streamlit run code/app_client.py --server.address localhost --server.port 8501
+```
+
+```powershell
+streamlit run code/app_conseiller.py --server.address localhost --server.port 8502
+```
+
+Le client envoie un message ; le conseiller demande un brouillon (toujours avec les droits `client`),
+le corrige et le valide. Le client ne voit que la réponse validée. L'onglet « Assistant interne »
+répond avec les droits du compte connecté.
+
+### Essayer avec les comptes de démonstration
+
+```powershell
+python code/14_comptes_demo.py
+```
+
+| Identifiant | Rôle | Mot de passe |
+|---|---|---|
+| `C1` | conseiller | `1234` |
+| `C2` | conseiller | `1234` |
+| `C3` | conseiller | `1234` |
+| `C4` | conseiller | `1234` |
+| `C5` | conseiller | `1234` |
+| `D1` | direction | `1234` |
+
+Ces mots de passe sont **publics** : ils servent seulement à essayer le projet sur son propre PC.
+Pour un compte à soi : `python code/comptes.py identifiant conseiller`.
+
+Exemple : dans « Assistant interne », demander « Quel est le salaire de Camille Durand ? » avec
+`C1` (refus), puis avec `D1` (réponse).
+
+## Sécurité, limites et suite
+
+- Les mots de passe sont enregistrés sous forme d'empreinte (scrypt) ; cinq échecs bloquent le compte
+  une minute (`code/13_tester_comptes.py`). Cela reste un prototype local, à ne pas exposer en ligne.
+- Le modèle peut se tromper ou reprendre des formules internes : le conseiller doit relire.
+- La fiche de paie n'est pas trouvée par la recherche, même par la direction.
+- La recherche n'est pas filtrée par la catégorie du tri.
+- À faire : évaluation sur des questions nouvelles (`evaluation/questions_evaluation.csv`, pas
+  encore lancée), attaques plus poussées.
+
+## Piste d'amélioration (non réalisée) : deux modèles qui se partagent les questions
+
+Un petit modèle répondrait aux questions faciles, un modèle plus puissant aux questions difficiles
+(« routage » ou « cascade » de modèles), pour ne payer le coût du grand que lorsqu'il est utile.
+
+La difficulté est de reconnaître une question difficile : par le tri des messages, ou en passant au
+grand modèle quand le petit ne sait pas répondre. À mesurer avant d'adopter : deux modèles en
+mémoire, et un petit modèle réellement plus rapide (ici, `Qwen3-1.7B` non compressé était plus lent
+que `Qwen3-4B` compressé).
 
 Les réglages (entreprise, chemins, nombre de réponses) sont dans `config.yaml`.
 
