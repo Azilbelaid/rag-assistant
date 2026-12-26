@@ -4,6 +4,11 @@ Assistant pour les conseillers d'un service client (opérateur fictif : BilouTel
 Il retrouve les réponses et les documents proches d'une demande et propose un brouillon
 que le conseiller valide avant envoi.
 
+**[Essayer la démo en ligne](https://huggingface.co/spaces/Azil231/rag-assistant)** (comptes `C1` à `C5`
+et `D1`, mot de passe `1234`). Son code est dans `demo_en_ligne/`. En ligne, le modèle est
+`Qwen3-4B` complet sur carte graphique partagée ; les résultats chiffrés plus bas viennent de la
+version locale.
+
 ## Partie 1 : préparer les données
 
 Données : jeu de support client télécom de Bitext (Hugging Face), en anglais.

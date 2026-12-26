@@ -95,6 +95,8 @@ class Assistant:
             return_tensors="pt",
             return_dict=True,
         )
+        # Même appareil que le modèle (carte graphique dans la démo en ligne).
+        entree = entree.to(self.modele.device)
         afficheur = None
         if progressif:
             afficheur = TextStreamer(self.tokeniseur, skip_prompt=True, skip_special_tokens=True)
