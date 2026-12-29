@@ -28,10 +28,11 @@ ICI = Path(__file__).resolve().parent
 RACINE = ICI if (ICI / "code").is_dir() else ICI.parent
 os.chdir(RACINE)
 sys.path.insert(0, str(RACINE / "code"))
+sys.path.insert(0, str(ICI))
 
 import comptes  # noqa: E402
 from calculs import reponse_calcul  # noqa: E402
-from tri import Tri  # noqa: E402
+from outils_cpu import OutilsCPU  # noqa: E402
 
 EN_LIGNE = "SPACE_ID" in os.environ
 ROLE_CLIENT = "client"
@@ -51,7 +52,8 @@ with open("comptes_demo.csv", encoding="utf-8") as f:
     for compte in csv.DictReader((l for l in f if not l.startswith("#")), delimiter=";"):
         comptes.creer(compte["identifiant"], compte["mot_de_passe"], compte["role"], minimum=4)
 
-TRI = Tri(CONFIG["tri"])
+# Le tri tourne à part : voir outils_cpu.py.
+OUTILS = OutilsCPU(CONFIG, RACINE / "code")
 ASSISTANT = importlib.import_module("10_repondre").Assistant(CONFIG)
 if EN_LIGNE:
     ASSISTANT.modele.to("cuda")
@@ -91,7 +93,7 @@ EXEMPLES = [
 
 
 def trier(message: str) -> str:
-    a = TRI.analyser(message)
+    a = OUTILS.analyser(message)
     return (
         f"Catégorie : {a['categorie']} ({a['confiance_categorie']:.0%})\n"
         f"Humeur : {a['humeur']} ({a['confiance_humeur']:.0%})\n"
@@ -112,7 +114,7 @@ def essayer(message: str):
     except gr.Error as erreur:
         # Sans carte graphique, la recherche marche encore : on montre ce qu'elle a trouvé.
         print("Essai sans rédaction :", erreur.message)
-        passages = ASSISTANT.documents.chercher(message, ROLE_CLIENT, 2)
+        passages = OUTILS.chercher(message, ROLE_CLIENT, 2)
         texte = (
             "La carte graphique gratuite est occupée : l'IA ne peut pas rédiger pour le moment. "
             "Voici les passages trouvés dans les documents, qu'elle utilise pour répondre.\n\n"

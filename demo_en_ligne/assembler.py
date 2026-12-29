@@ -31,7 +31,7 @@ def main():
     sortie = Path(sys.argv[1])
     if sortie.exists() and any(sortie.iterdir()):
         sys.exit("Le dossier de sortie doit être vide.")
-    copies = [(f"demo_en_ligne/{nom}", nom) for nom in ("app.py", "README.md", "requirements.txt")]
+    copies = [(f"demo_en_ligne/{nom}", nom) for nom in ("app.py", "outils_cpu.py", "README.md", "requirements.txt")]
     copies += [(f, f) for f in FICHIERS]
     copies += [(f"code/{m}.py", f"code/{m}.py") for m in MODULES]
     # Documents publics, internes et confidentiels : tous fictifs.
