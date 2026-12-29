@@ -57,7 +57,8 @@ if EN_LIGNE:
     ASSISTANT.modele.to("cuda")
 
 
-@spaces.GPU(duration=60)
+# 30 s suffisent, et un visiteur sans compte a peu de temps de carte graphique par jour.
+@spaces.GPU(duration=30)
 def rediger_avec_modele(question: str, role: str) -> tuple[str, list[str]]:
     reponse, sources = ASSISTANT.repondre(question, role)
     return reponse, [s["titre"] for s in sources]
@@ -68,14 +69,16 @@ def rediger(question: str, role: str) -> tuple[str, str]:
     calcul = reponse_calcul(question)
     if calcul:
         return calcul, "Calcul du programme (tarifs et règles publics)"
-    try:
-        reponse, titres = rediger_avec_modele(question, role)
-    except gr.Error:
-        raise
-    except Exception as erreur:
-        print("Rédaction impossible :", type(erreur).__name__, erreur)
-        raise gr.Error("Rédaction impossible pour le moment (quota de la carte graphique ?). Réessayez plus tard.")
-    return reponse, "\n".join(titres)
+    for essai in (1, 2):
+        try:
+            reponse, titres = rediger_avec_modele(question, role)
+            return reponse, "\n".join(titres)
+        except gr.Error:
+            raise
+        except Exception as erreur:
+            # Il arrive que la carte graphique partagée ne réponde pas : on réessaie une fois.
+            print(f"Rédaction impossible (essai {essai}) :", type(erreur).__name__, erreur)
+    raise gr.Error("Rédaction impossible pour le moment (carte graphique indisponible). Réessayez plus tard.")
 
 
 # --- Essai rapide : tout sur un écran, sans connexion ----------------------
@@ -107,8 +110,14 @@ def essayer(message: str):
         # Pas de connexion ici : toujours les droits "client".
         texte, titres = rediger(message, ROLE_CLIENT)
     except gr.Error as erreur:
-        yield tri, str(erreur.message), ""
-        return
+        # Sans carte graphique, la recherche marche encore : on montre ce qu'elle a trouvé.
+        print("Essai sans rédaction :", erreur.message)
+        passages = ASSISTANT.documents.chercher(message, ROLE_CLIENT, 2)
+        texte = (
+            "La carte graphique gratuite est occupée : l'IA ne peut pas rédiger pour le moment. "
+            "Voici les passages trouvés dans les documents, qu'elle utilise pour répondre.\n\n"
+        ) + "\n\n".join(f"[{p['titre']}]\n{p['texte']}" for p in passages)
+        titres = "\n".join(p["titre"] for p in passages)
     yield tri, texte, titres
 
 
