@@ -78,6 +78,40 @@ def rediger(question: str, role: str) -> tuple[str, str]:
     return reponse, "\n".join(titres)
 
 
+# --- Essai rapide : tout sur un écran, sans connexion ----------------------
+
+EXEMPLES = [
+    "Comment résilier mon forfait ?",
+    "Ma facture est plus élevée que d'habitude, pourquoi ?",
+    "Ma connexion internet ne marche plus depuis trois jours, c'est inadmissible.",
+]
+
+
+def trier(message: str) -> str:
+    a = TRI.analyser(message)
+    return (
+        f"Catégorie : {a['categorie']} ({a['confiance_categorie']:.0%})\n"
+        f"Humeur : {a['humeur']} ({a['confiance_humeur']:.0%})\n"
+        f"Service concerné : {a['service']}"
+    )
+
+
+def essayer(message: str):
+    """Le tri s'affiche tout de suite, puis le brouillon."""
+    message = message.strip()[:1000]
+    if not message:
+        raise gr.Error("Écrivez d'abord une question, ou cliquez sur un exemple.")
+    tri = trier(message)
+    yield tri, "Rédaction en cours…", ""
+    try:
+        # Pas de connexion ici : toujours les droits "client".
+        texte, titres = rediger(message, ROLE_CLIENT)
+    except gr.Error as erreur:
+        yield tri, str(erreur.message), ""
+        return
+    yield tri, texte, titres
+
+
 # --- Écran client ---------------------------------------------------------
 
 def suivi(demandes: list[dict]) -> str:
@@ -137,13 +171,7 @@ def analyser(identifiant: str, demandes: list[dict], compte):
     if not compte or not identifiant:
         return "", "", "", ""
     message = trouver(demandes, identifiant)["message"]
-    a = TRI.analyser(message)
-    analyse = (
-        f"Catégorie : {a['categorie']} ({a['confiance_categorie']:.0%})\n"
-        f"Humeur : {a['humeur']} ({a['confiance_humeur']:.0%})\n"
-        f"Service concerné : {a['service']}"
-    )
-    return message, analyse, "", ""
+    return message, trier(message), "", ""
 
 
 def brouillon(identifiant: str, demandes: list[dict], compte):
@@ -177,6 +205,15 @@ with gr.Blocks(title="BilouTel - Assistant service client") as demo:
     )
     demandes = gr.State([])
     compte = gr.State(None)
+
+    with gr.Tab("Essayer"):
+        gr.Markdown("Posez une question de client : l'IA cherche dans les documents et prépare la réponse.")
+        essai = gr.Textbox(label="Question du client", lines=2, max_length=1000)
+        gr.Examples(EXEMPLES, inputs=essai, label="Exemples à cliquer")
+        bouton_essai = gr.Button("Voir la réponse de l'IA", variant="primary")
+        essai_texte = gr.Textbox(label="Brouillon de l'IA (un conseiller le relit avant l'envoi)", lines=8, interactive=False)
+        essai_sources = gr.Textbox(label="Documents utilisés", interactive=False)
+        essai_tri = gr.Textbox(label="Tri du message (il peut se tromper)", lines=3, interactive=False)
 
     with gr.Tab("Client"):
         message = gr.Textbox(label="Votre message", lines=4, max_length=1000)
@@ -214,6 +251,8 @@ with gr.Blocks(title="BilouTel - Assistant service client") as demo:
         "Le modèle peut se tromper : le conseiller valide chaque réponse. "
         "[Code et explications sur GitHub](https://github.com/Azilbelaid/rag-assistant)"
     )
+
+    bouton_essai.click(essayer, essai, [essai_tri, essai_texte, essai_sources])
 
     # Après un changement de liste, on affiche la demande sélectionnée.
     afficher = (analyser, [liste, demandes, compte], [recu, analyse, texte, sources])
